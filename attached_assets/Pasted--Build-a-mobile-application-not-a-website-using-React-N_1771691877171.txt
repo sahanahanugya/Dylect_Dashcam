@@ -1,0 +1,167 @@
+
+Build a mobile application (not a website) using React Native with Expo.
+This app is a redesigned version of the Dylect Dashcam app.
+The app must be structured professionally with clean modular code and bottom tab navigation.
+________________________________________
+📱 App Type
+•	React Native (Expo)
+•	Mobile-first
+•	Clean component structure
+•	Bottom tab navigation
+•	Modern minimal UI
+•	Light theme
+•	Clean spacing
+•	No placeholder lorem ipsum
+________________________________________
+🧭 Navigation Structure
+Bottom Tab Navigation (Footer Tabs)
+Order from left to right:
+1.	Home
+2.	Explore
+3.	Gallery
+4.	Store
+5.	Account
+Use a bottom tab navigator with icons.
+In the bottom right corner of the footer, show a small circular profile avatar.
+________________________________________
+🏠 HOME SCREEN STRUCTURE
+Top Header
+•	Top left: Text → “Hi, [User Name]”
+•	Top right: Bell notification icon
+•	Clicking bell opens a simple Notifications screen
+________________________________________
+Hero Section (First Section)
+Main priority: Linking camera
+Large card with:
+•	Title: “Connect Your Dashcam”
+•	Status indicator:
+o	Connected (green)
+o	Not Connected (red)
+•	Button: “Link Device”
+•	Small text below showing last sync time
+This must visually stand out.
+________________________________________
+Section 2: Other Dylect Products
+Horizontal scroll cards showing:
+•	Dashcams
+•	Tyre inflators
+•	Solar lights
+•	Portable fans
+Each product card must show:
+•	Product image placeholder
+•	Product name
+•	“View Details” button
+________________________________________
+🔍 EXPLORE SCREEN
+Purpose: Feature discovery (similar to Qubo-style ecosystem)
+Sections:
+•	ADAS Settings
+•	Trip Insights
+•	Firmware Updates
+•	Storage Health
+•	Emergency Mode
+•	Video Quality Settings
+Each feature must appear as a clickable card with icon and short description.
+________________________________________
+🎥 GALLERY SCREEN
+Structure:
+•	Tabs inside screen:
+o	All Recordings
+o	Emergency Clips
+o	Downloaded
+Each tab:
+•	Scrollable list of recording cards
+•	Each card shows:
+o	Date
+o	Time
+o	Duration
+o	Thumbnail placeholder
+o	Download button
+Include search bar at top.
+________________________________________
+🛍 STORE SCREEN
+Purpose: In-app commerce
+Sections:
+•	Featured Products
+•	Accessories
+•	New Launches
+Each product card:
+•	Image placeholder
+•	Price
+•	Rating
+•	Add to Cart button
+Include simple cart icon in header.
+________________________________________
+👤 ACCOUNT SCREEN
+Sections:
+•	User Profile
+•	My Devices
+•	Subscriptions
+•	Orders
+•	Support
+•	Logout
+Support should include:
+•	Raise Ticket
+•	Chat with Support
+•	Call Helpline
+________________________________________
+🔔 NOTIFICATIONS SCREEN
+Simple list layout showing:
+•	Firmware update alerts
+•	Storage warnings
+•	Promotional notifications
+Each notification:
+•	Title
+•	Time
+•	Small icon
+________________________________________
+🎨 UI DESIGN GUIDELINES
+•	Modern minimal design
+•	Soft shadows
+•	Rounded cards
+•	Clear spacing
+•	Clean typography
+•	Use consistent color scheme:
+o	Primary: Dark blue
+o	Accent: Red (for emergency / alerts)
+o	Success: Green
+________________________________________
+📂 Folder Structure
+Organize project properly:
+/screens
+/components
+/navigation
+/assets
+Each screen must be in a separate file.
+Use reusable components like:
+•	Header
+•	ProductCard
+•	RecordingCard
+•	FeatureCard
+•	NotificationItem
+________________________________________
+📊 Mock Data
+Include mock data arrays for:
+•	Recordings
+•	Notifications
+•	Products
+•	Features
+Do not leave empty screens.
+________________________________________
+⚙️ Code Requirements
+•	Use functional components
+•	Use React hooks
+•	Use FlatList where required
+•	Clean modular structure
+•	No unnecessary comments
+•	No broken imports
+________________________________________
+🚨 Important
+This must be a fully working mobile app structure with navigation and UI.
+Do not generate a website.
+Do not simplify.
+Do not skip screens.
+Build complete structure in first output.
+________________________________________
+
+
