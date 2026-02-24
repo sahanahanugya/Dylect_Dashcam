@@ -7,14 +7,30 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from "@expo-google-fonts/inter";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { queryClient } from "@/lib/query-client";
+import { DeviceProvider } from "@/contexts/DeviceContext";
+import { CartProvider } from "@/contexts/CartContext";
 
 SplashScreen.preventAutoHideAsync();
 
 function RootLayoutNav() {
   return (
-    <Stack screenOptions={{ headerBackTitle: "Back" }}>
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="notifications" options={{ headerShown: false }} />
+    <Stack screenOptions={{ headerShown: false, headerBackTitle: "Back" }}>
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="notifications" />
+      <Stack.Screen name="link-device" />
+      <Stack.Screen name="live-view" />
+      <Stack.Screen name="video-player" />
+      <Stack.Screen name="product/[id]" />
+      <Stack.Screen name="cart" />
+      <Stack.Screen name="feature/[id]" />
+      <Stack.Screen name="settings" />
+      <Stack.Screen name="raise-ticket" />
+      <Stack.Screen name="chat-support" />
+      <Stack.Screen name="call-helpline" />
+      <Stack.Screen name="my-devices" />
+      <Stack.Screen name="orders" />
+      <Stack.Screen name="about" />
+      <Stack.Screen name="privacy" />
     </Stack>
   );
 }
@@ -38,11 +54,15 @@ export default function RootLayout() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <GestureHandlerRootView>
-          <KeyboardProvider>
-            <RootLayoutNav />
-          </KeyboardProvider>
-        </GestureHandlerRootView>
+        <DeviceProvider>
+          <CartProvider>
+            <GestureHandlerRootView>
+              <KeyboardProvider>
+                <RootLayoutNav />
+              </KeyboardProvider>
+            </GestureHandlerRootView>
+          </CartProvider>
+        </DeviceProvider>
       </QueryClientProvider>
     </ErrorBoundary>
   );
