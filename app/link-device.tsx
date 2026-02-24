@@ -1,20 +1,25 @@
-import { useState, useEffect } from "react";
-import { StyleSheet, Text, View, Pressable, Platform, ActivityIndicator, FlatList } from "react-native";
+import { useState, useEffect, useRef } from "react";
+import { StyleSheet, Text, View, Pressable, Platform, ActivityIndicator, FlatList, TextInput } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
 import { mockDevices } from "@/constants/mockData";
 import { useDevice } from "@/contexts/DeviceContext";
+import { useTranslation } from "@/contexts/LanguageContext";
 
-type Phase = "scanning" | "devices" | "pairing" | "success";
+type Phase = "scanning" | "devices" | "code" | "pairing" | "success";
 
 export default function LinkDeviceScreen() {
   const insets = useSafeAreaInsets();
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
-  const { connectDevice, connectionState } = useDevice();
+  const { connectDevice } = useDevice();
+  const { t } = useTranslation();
   const [phase, setPhase] = useState<Phase>("scanning");
-  const [selectedDevice, setSelectedDevice] = useState<string | null>(null);
+  const [selectedDevice, setSelectedDevice] = useState<typeof mockDevices[0] | null>(null);
+  const [code, setCode] = useState(["", "", "", "", "", ""]);
+  const [codeError, setCodeError] = useState(false);
+  const inputRefs = useRef<Array<TextInput | null>>([]);
 
   useEffect(() => {
     if (phase === "scanning") {
@@ -23,10 +28,43 @@ export default function LinkDeviceScreen() {
     }
   }, [phase]);
 
-  const handleSelectDevice = async (device: typeof mockDevices[0]) => {
-    setSelectedDevice(device.name);
+  const handleSelectDevice = (device: typeof mockDevices[0]) => {
+    setSelectedDevice(device);
+    setCode(["", "", "", "", "", ""]);
+    setCodeError(false);
+    setPhase("code");
+    setTimeout(() => inputRefs.current[0]?.focus(), 300);
+  };
+
+  const handleCodeChange = (value: string, index: number) => {
+    if (!/^\d*$/.test(value)) return;
+    const newCode = [...code];
+    newCode[index] = value.slice(-1);
+    setCode(newCode);
+    setCodeError(false);
+    if (value && index < 5) {
+      inputRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleCodeKeyPress = (key: string, index: number) => {
+    if (key === "Backspace" && !code[index] && index > 0) {
+      inputRefs.current[index - 1]?.focus();
+      const newCode = [...code];
+      newCode[index - 1] = "";
+      setCode(newCode);
+    }
+  };
+
+  const handleConnect = async () => {
+    const fullCode = code.join("");
+    if (fullCode.length < 6) {
+      setCodeError(true);
+      return;
+    }
+    if (!selectedDevice) return;
     setPhase("pairing");
-    await connectDevice(device.name);
+    await connectDevice(selectedDevice.name);
     setPhase("success");
   };
 
@@ -36,7 +74,7 @@ export default function LinkDeviceScreen() {
         <Pressable style={({ pressed }) => [styles.backBtn, pressed && { opacity: 0.7 }]} onPress={() => router.back()}>
           <Ionicons name="arrow-back" size={22} color={Colors.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Link Device</Text>
+        <Text style={styles.headerTitle}>{t("link_device_title")}</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -45,14 +83,14 @@ export default function LinkDeviceScreen() {
           <View style={styles.scanCircle}>
             <ActivityIndicator size="large" color={Colors.primary} />
           </View>
-          <Text style={styles.phaseTitle}>Scanning for Devices</Text>
-          <Text style={styles.phaseSubtext}>Make sure your Dylect dashcam is powered on and nearby</Text>
+          <Text style={styles.phaseTitle}>{t("link_device_scanning")}</Text>
+          <Text style={styles.phaseSubtext}>{t("link_device_make_sure")}</Text>
         </View>
       )}
 
       {phase === "devices" && (
         <View style={styles.devicesSection}>
-          <Text style={styles.phaseTitle}>Devices Found</Text>
+          <Text style={styles.phaseTitle}>{t("link_device_found")}</Text>
           <Text style={styles.phaseSubtext}>{mockDevices.length} Dylect devices nearby</Text>
           <FlatList
             data={mockDevices}
@@ -80,7 +118,55 @@ export default function LinkDeviceScreen() {
           />
           <Pressable style={({ pressed }) => [styles.rescanBtn, pressed && { opacity: 0.8 }]} onPress={() => setPhase("scanning")}>
             <Ionicons name="refresh" size={18} color={Colors.primary} />
-            <Text style={styles.rescanText}>Scan Again</Text>
+            <Text style={styles.rescanText}>{t("link_device_scan_again")}</Text>
+          </Pressable>
+        </View>
+      )}
+
+      {phase === "code" && selectedDevice && (
+        <View style={styles.codeSection}>
+          <View style={styles.codeDeviceInfo}>
+            <View style={styles.codeDeviceIcon}>
+              <Ionicons name="videocam" size={28} color={Colors.primary} />
+            </View>
+            <Text style={styles.codeDeviceName}>{selectedDevice.name}</Text>
+            <Text style={styles.codeDeviceModel}>{selectedDevice.model}</Text>
+          </View>
+
+          <Text style={styles.codeTitle}>{t("link_device_enter_code")}</Text>
+          <Text style={styles.codeSubtext}>{t("link_device_enter_code_desc")}</Text>
+
+          <View style={styles.codeInputRow}>
+            {code.map((digit, i) => (
+              <TextInput
+                key={i}
+                ref={(ref) => { inputRefs.current[i] = ref; }}
+                style={[styles.codeInput, codeError && styles.codeInputError, digit && styles.codeInputFilled]}
+                value={digit}
+                onChangeText={(v) => handleCodeChange(v, i)}
+                onKeyPress={({ nativeEvent }) => handleCodeKeyPress(nativeEvent.key, i)}
+                keyboardType="number-pad"
+                maxLength={1}
+                selectTextOnFocus
+              />
+            ))}
+          </View>
+
+          {codeError && (
+            <Text style={styles.errorText}>Please enter a valid 6-digit code</Text>
+          )}
+
+          <Pressable
+            style={({ pressed }) => [styles.connectBtn, pressed && { opacity: 0.9 }, code.join("").length < 6 && styles.connectBtnDisabled]}
+            onPress={handleConnect}
+          >
+            <Ionicons name="link" size={18} color="#fff" />
+            <Text style={styles.connectBtnText}>{t("link_device_connect")}</Text>
+          </Pressable>
+
+          <Pressable style={({ pressed }) => [styles.rescanBtn, pressed && { opacity: 0.8 }]} onPress={() => setPhase("devices")}>
+            <Ionicons name="arrow-back" size={16} color={Colors.primary} />
+            <Text style={styles.rescanText}>Choose different device</Text>
           </Pressable>
         </View>
       )}
@@ -90,8 +176,8 @@ export default function LinkDeviceScreen() {
           <View style={styles.scanCircle}>
             <ActivityIndicator size="large" color={Colors.primary} />
           </View>
-          <Text style={styles.phaseTitle}>Pairing with {selectedDevice}</Text>
-          <Text style={styles.phaseSubtext}>Establishing secure connection...</Text>
+          <Text style={styles.phaseTitle}>{t("link_device_pairing_with")} {selectedDevice?.name}</Text>
+          <Text style={styles.phaseSubtext}>{t("link_device_establishing")}</Text>
         </View>
       )}
 
@@ -100,10 +186,10 @@ export default function LinkDeviceScreen() {
           <View style={styles.successCircle}>
             <Ionicons name="checkmark-circle" size={64} color={Colors.successLight} />
           </View>
-          <Text style={styles.phaseTitle}>Connected!</Text>
-          <Text style={styles.phaseSubtext}>{selectedDevice} is now linked to your app</Text>
+          <Text style={styles.phaseTitle}>{t("link_device_connected")}</Text>
+          <Text style={styles.phaseSubtext}>{selectedDevice?.name} {t("link_device_linked")}</Text>
           <Pressable style={({ pressed }) => [styles.doneBtn, pressed && { opacity: 0.9 }]} onPress={() => router.back()}>
-            <Text style={styles.doneBtnText}>Back to Home</Text>
+            <Text style={styles.doneBtnText}>{t("link_device_back_home")}</Text>
           </Pressable>
         </View>
       )}
@@ -136,4 +222,19 @@ const styles = StyleSheet.create({
   rescanText: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: Colors.primary },
   doneBtn: { backgroundColor: Colors.primary, paddingHorizontal: 32, paddingVertical: 14, borderRadius: 12, marginTop: 24 },
   doneBtnText: { fontSize: 15, fontFamily: "Inter_600SemiBold", color: Colors.surface },
+  codeSection: { flex: 1, alignItems: "center", paddingHorizontal: 30, paddingTop: 20 },
+  codeDeviceInfo: { alignItems: "center", marginBottom: 32 },
+  codeDeviceIcon: { width: 64, height: 64, borderRadius: 18, backgroundColor: Colors.surfaceSecondary, alignItems: "center", justifyContent: "center", marginBottom: 10 },
+  codeDeviceName: { fontSize: 17, fontFamily: "Inter_700Bold", color: Colors.text },
+  codeDeviceModel: { fontSize: 13, fontFamily: "Inter_400Regular", color: Colors.textSecondary },
+  codeTitle: { fontSize: 20, fontFamily: "Inter_700Bold", color: Colors.text, marginBottom: 6 },
+  codeSubtext: { fontSize: 13, fontFamily: "Inter_400Regular", color: Colors.textSecondary, textAlign: "center", marginBottom: 28, lineHeight: 20 },
+  codeInputRow: { flexDirection: "row", gap: 10, marginBottom: 16 },
+  codeInput: { width: 48, height: 56, borderRadius: 14, backgroundColor: Colors.surface, borderWidth: 2, borderColor: Colors.borderLight, textAlign: "center", fontSize: 22, fontFamily: "Inter_700Bold", color: Colors.text },
+  codeInputFilled: { borderColor: Colors.primary, backgroundColor: Colors.primary + "08" },
+  codeInputError: { borderColor: Colors.accent },
+  errorText: { fontSize: 12, fontFamily: "Inter_500Medium", color: Colors.accent, marginBottom: 12 },
+  connectBtn: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: Colors.primary, paddingHorizontal: 40, paddingVertical: 14, borderRadius: 12, marginTop: 8 },
+  connectBtnDisabled: { opacity: 0.5 },
+  connectBtnText: { fontSize: 16, fontFamily: "Inter_600SemiBold", color: "#fff" },
 });

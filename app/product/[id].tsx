@@ -1,10 +1,11 @@
-import { StyleSheet, Text, View, ScrollView, Pressable, Platform } from "react-native";
+import { StyleSheet, Text, View, ScrollView, Pressable, Platform, Image } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
 import { products } from "@/constants/mockData";
 import { useCart } from "@/contexts/CartContext";
+import { useTranslation } from "@/contexts/LanguageContext";
 
 export default function ProductDetailScreen() {
   const insets = useSafeAreaInsets();
@@ -13,6 +14,7 @@ export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const product = products.find((p) => p.id === id);
   const { addItem } = useCart();
+  const { t } = useTranslation();
 
   if (!product) {
     return (
@@ -33,28 +35,44 @@ export default function ProductDetailScreen() {
     addItem({ id: product.id, name: product.name, price: product.price });
   };
 
+  const discountPercent = product.originalPrice ? Math.round((1 - product.price / product.originalPrice) * 100) : 0;
+
   return (
     <View style={[styles.container, { paddingTop: topPadding + 8 }]}>
       <View style={styles.header}>
         <Pressable style={({ pressed }) => [styles.backBtn, pressed && { opacity: 0.7 }]} onPress={() => router.back()}>
           <Ionicons name="arrow-back" size={22} color={Colors.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Product Details</Text>
+        <Text style={styles.headerTitle}>{t("store_product_details")}</Text>
         <Pressable style={({ pressed }) => [styles.backBtn, pressed && { opacity: 0.7 }]} onPress={() => router.push("/cart")}>
           <Ionicons name="cart-outline" size={22} color={Colors.text} />
         </Pressable>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <View style={styles.imageBox}>
-          <Ionicons name="cube-outline" size={64} color={Colors.textTertiary} />
-          <Text style={styles.imageLabel}>{product.name}</Text>
-        </View>
+        {product.image ? (
+          <Image source={{ uri: product.image }} style={styles.productImage} resizeMode="cover" />
+        ) : (
+          <View style={styles.imageBox}>
+            <Ionicons name="cube-outline" size={64} color={Colors.textTertiary} />
+            <Text style={styles.imageLabel}>{product.name}</Text>
+          </View>
+        )}
+
+        {discountPercent > 0 && (
+          <View style={styles.discountBanner}>
+            <Ionicons name="pricetag" size={16} color={Colors.accent} />
+            <Text style={styles.discountBannerText}>{discountPercent}% OFF - Save ₹{((product.originalPrice || 0) - product.price).toLocaleString()}</Text>
+          </View>
+        )}
 
         <View style={styles.infoSection}>
           <Text style={styles.productName}>{product.name}</Text>
           <View style={styles.priceRow}>
             <Text style={styles.price}>₹{product.price.toLocaleString()}</Text>
+            {product.originalPrice && (
+              <Text style={styles.originalPrice}>₹{product.originalPrice.toLocaleString()}</Text>
+            )}
             <View style={styles.ratingBadge}>
               <Ionicons name="star" size={14} color={Colors.warning} />
               <Text style={styles.ratingText}>{product.rating}</Text>
@@ -64,7 +82,7 @@ export default function ProductDetailScreen() {
         </View>
 
         <View style={styles.specsSection}>
-          <Text style={styles.specsTitle}>Specifications</Text>
+          <Text style={styles.specsTitle}>{t("store_specifications")}</Text>
           {product.specs.map((spec, i) => (
             <View key={i} style={styles.specRow}>
               <Ionicons name="checkmark-circle" size={16} color={Colors.successLight} />
@@ -76,12 +94,12 @@ export default function ProductDetailScreen() {
 
       <View style={[styles.bottomBar, { paddingBottom: bottomPadding + 12 }]}>
         <View style={styles.bottomPrice}>
-          <Text style={styles.bottomPriceLabel}>Price</Text>
+          <Text style={styles.bottomPriceLabel}>{t("store_price")}</Text>
           <Text style={styles.bottomPriceValue}>₹{product.price.toLocaleString()}</Text>
         </View>
         <Pressable style={({ pressed }) => [styles.addCartBtn, pressed && { opacity: 0.9 }]} onPress={handleAddToCart}>
           <Ionicons name="cart" size={18} color="#fff" />
-          <Text style={styles.addCartText}>Add to Cart</Text>
+          <Text style={styles.addCartText}>{t("store_add_to_cart")}</Text>
         </Pressable>
       </View>
     </View>
@@ -96,12 +114,16 @@ const styles = StyleSheet.create({
   emptyCenter: { flex: 1, alignItems: "center", justifyContent: "center" },
   emptyText: { fontSize: 15, fontFamily: "Inter_500Medium", color: Colors.textTertiary },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 120 },
-  imageBox: { height: 220, backgroundColor: Colors.surfaceSecondary, borderRadius: 20, alignItems: "center", justifyContent: "center", gap: 12, marginBottom: 20 },
+  productImage: { height: 260, borderRadius: 20, width: "100%", backgroundColor: Colors.surfaceSecondary, marginBottom: 16 },
+  imageBox: { height: 220, backgroundColor: Colors.surfaceSecondary, borderRadius: 20, alignItems: "center", justifyContent: "center", gap: 12, marginBottom: 16 },
   imageLabel: { fontSize: 14, fontFamily: "Inter_500Medium", color: Colors.textTertiary },
+  discountBanner: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#FEE2E2", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 16 },
+  discountBannerText: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: Colors.accent },
   infoSection: { gap: 10, marginBottom: 24 },
   productName: { fontSize: 22, fontFamily: "Inter_700Bold", color: Colors.text },
-  priceRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  priceRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   price: { fontSize: 24, fontFamily: "Inter_700Bold", color: Colors.primary },
+  originalPrice: { fontSize: 16, fontFamily: "Inter_400Regular", color: Colors.textTertiary, textDecorationLine: "line-through" },
   ratingBadge: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "#FEF9E7", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
   ratingText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: Colors.text },
   description: { fontSize: 14, fontFamily: "Inter_400Regular", color: Colors.textSecondary, lineHeight: 22 },

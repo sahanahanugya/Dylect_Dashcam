@@ -17,10 +17,11 @@ Preferred communication style: Simple, everyday language.
 - **Routing**: Expo Router with file-based routing (`app/` directory). Typed routes enabled via experiments.
 - **Navigation Structure**:
   - Bottom tabs: Home, Explore, Gallery, Store, Account (defined in `app/(tabs)/_layout.tsx`)
-  - Stack screens for detail pages: notifications, link-device, live-view, video-player, product/[id], feature/[id], cart, settings, raise-ticket, chat-support, call-helpline, my-devices, orders, about, privacy
+  - Stack screens for detail pages: notifications, link-device, live-view, video-player, product/[id], feature/[id], cart, settings, raise-ticket, chat-support, call-helpline, my-devices, orders, about, privacy, language
 - **State Management**:
   - React Context for device connectivity state (`contexts/DeviceContext.tsx`) - manages connection status, device settings, and persistence via AsyncStorage
   - React Context for shopping cart (`contexts/CartContext.tsx`) - in-memory cart with add/remove/clear
+  - React Context for i18n/translations (`contexts/LanguageContext.tsx`) - provides `t()` function for UI string translations across 12 Indian languages
   - TanStack React Query for server data fetching (`lib/query-client.ts`)
 - **Fonts**: Inter font family (400, 500, 600, 700 weights) via `@expo-google-fonts/inter`
 - **UI Libraries**: expo-linear-gradient, expo-blur, expo-glass-effect, react-native-reanimated, react-native-gesture-handler, react-native-svg
