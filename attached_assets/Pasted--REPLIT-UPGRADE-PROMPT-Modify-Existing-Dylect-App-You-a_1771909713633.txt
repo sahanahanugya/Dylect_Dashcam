@@ -1,0 +1,172 @@
+🔧 REPLIT UPGRADE PROMPT (Modify Existing Dylect App)
+You are NOT building a new app from scratch.
+You are upgrading the existing Dylect Dashcam mobile app prototype already in this project.
+Do NOT change the overall structure, branding, bottom navigation, or visual identity. Improve and extend what already exists.
+The goal is to:
+1.	Fix all non-working navigation
+2.	Improve Gallery (date grouping like Qubo)
+3.	Add Picture-in-Picture (PIP) in Live View (like Pioneer)
+4.	Add proper routing to every tappable feature
+5.	Strengthen device logic & connectivity states
+6.	Improve Store and Account flows
+7.	Make Dylect branding visible and consistent
+1️⃣ GLOBAL FIXES (CRITICAL)
+A. Fix All Dead Navigation
+Currently:
+•	Link Device does nothing
+•	Explore feature cards don’t open
+•	Quick actions don’t navigate
+•	Account items don’t lead anywhere
+•	Store products don’t open detail pages
+You must:
+•	Convert all tappable cards and buttons into real navigation routes
+•	Each card opens a dedicated detail screen
+•	Each screen must have a back button
+•	No tap should result in “no action”
+2️⃣ HOME SCREEN IMPROVEMENTS
+Keep current layout but:
+A. Link Device Flow
+When user taps "Link Device":
+Flow:
+Scan Screen → Show mock Dylect devices → Tap device → Simulate pairing → Success → Return to Home with status updated to "Connected"
+Home hero should:
+•	Change from "Not Connected" to "Connected"
+•	Show last synced timestamp
+•	Enable Live View only if connected
+Add realistic connection states:
+•	Not connected
+•	Connecting
+•	Connected
+•	Weak signal
+B. Dylect Branding
+Currently nowhere clearly shows the brand.
+Add:
+•	"Dylect Dashcam" in header under greeting
+•	Dylect logo on Store page header
+•	Dylect name in splash/loading screen
+•	Dylect branding inside Settings page header
+Do not overdo it. Keep it clean and premium.
+3️⃣ LIVE VIEW – ADD PICTURE IN PICTURE (Pioneer Style)
+Upgrade Live View screen:
+Currently only single stream.
+Add:
+•	Front camera main screen
+•	Rear camera small floating window (top right corner)
+•	Tap small window → swap cameras
+•	Add toggle to enable/disable PIP
+Add streaming logic:
+If simulated network is weak:
+Show toast:
+"Currently viewing lower resolution for smoother streaming."
+Allow user to force HD with warning.
+Add:
+•	Full screen button
+•	Screenshot button
+•	Record button (UI only, mock)
+4️⃣ GALLERY – REBUILD STRUCTURE (Qubo Style)
+Current problem:
+•	Not sorted properly
+•	No date grouping
+•	Not organized cleanly
+Upgrade Gallery:
+A. Group recordings by date
+Structure:
+📅 24 Feb 2026
+•	09:15 AM
+•	08:32 AM
+📅 23 Feb 2026
+•	07:00 PM
+Each date should:
+•	Show total recordings count
+•	Be collapsible
+B. Filters
+Add:
+•	Camera filter (Front / Rear / Both)
+•	Event filter (Emergency / Normal)
+•	Downloaded tab
+C. Player Upgrade
+When tapping a video:
+Open full player screen with:
+•	Timeline
+•	PIP if dual camera
+•	Event markers (impact etc.)
+•	Download & Share
+•	Delete with confirmation
+5️⃣ EXPLORE – MAKE FEATURES FUNCTIONAL
+Each card must open a real settings page:
+•	ADAS Settings
+•	Trip Insights
+•	Firmware Updates
+•	Storage Health
+•	Parking Mode
+•	Video Quality
+Each page must:
+•	Have toggle controls
+•	Persist state locally
+•	Show save confirmation
+6️⃣ STORE – IMPROVE PRODUCT FLOW
+Current issue:
+•	No images
+•	No navigation
+Upgrade:
+•	Add placeholder product images
+•	Clicking product opens Product Detail Page
+•	Add to Cart button (local state)
+•	Show rating
+•	Show specifications section
+Cart count should update in header.
+7️⃣ ACCOUNT – REMOVE SUBSCRIPTION, IMPROVE SUPPORT
+Remove:
+•	Subscription section (not needed)
+Keep:
+•	My Devices
+•	Orders
+•	Support
+Support must include:
+•	Raise Ticket → Form → Submit → Show ticket ID
+•	Chat with Support → Basic mock chat UI
+•	Call Helpline → Show number with click-to-call
+All must navigate.
+8️⃣ SETTINGS – ENHANCE DEVICE CONTROLS (Inspired by Pioneer)
+Add:
+•	Parking Mode toggle
+If enabled without hardware:
+Show warning:
+"To enable Parking Mode, connect the Hardwire Kit."
+•	Impact Sensitivity (Off / Low / Medium / High)
+•	Video Quality selection (4K / 2K / 1080p)
+•	Restart Device (confirmation modal)
+•	Reset Device (confirmation modal)
+Persist selections.
+9️⃣ NOTIFICATIONS (Bell Icon)
+Bell icon must:
+Open notifications screen:
+•	Impact detected
+•	Firmware update available
+•	Low storage warning
+Tapping notification routes to relevant screen.
+🔟 DEBUG MODE (Optional but Recommended)
+Inside Account, add hidden Debug Mode:
+Allow:
+•	Simulate weak network
+•	Simulate impact event
+•	Reset device state
+TECHNICAL REQUIREMENTS
+•	Do NOT rebuild layout from scratch.
+•	Refactor existing components.
+•	Keep design language consistent.
+•	Use mock local JSON for recordings and devices.
+•	Persist state in local storage.
+•	Ensure app works fully in mobile view.
+ACCEPTANCE CHECKLIST
+✔ No dead navigation
+✔ Date-grouped gallery
+✔ Live View PIP works
+✔ Link Device flow works
+✔ Store has product images
+✔ Account support flows functional
+✔ Settings toggles persist
+✔ Dylect branding visible
+✔ Notifications clickable
+Make minimal but high-impact improvements.
+Do not redesign the whole UI. Upgrade intelligently.
