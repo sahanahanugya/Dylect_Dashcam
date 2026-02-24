@@ -12,6 +12,7 @@ interface DeviceSettings {
   collisionWarning: boolean;
   emergencyMode: boolean;
   autoRecord: boolean;
+  language: string;
 }
 
 interface DeviceContextValue {
@@ -34,6 +35,7 @@ const defaultSettings: DeviceSettings = {
   collisionWarning: true,
   emergencyMode: true,
   autoRecord: true,
+  language: "en",
 };
 
 const DeviceContext = createContext<DeviceContextValue | null>(null);

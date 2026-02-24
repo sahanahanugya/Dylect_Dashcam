@@ -56,6 +56,7 @@ export default function AccountScreen() {
         <MenuItem icon="phone-portrait-outline" label="My Devices" showBadge={connectionState === "connected"} onPress={() => router.push("/my-devices")} />
         <MenuItem icon="receipt-outline" label="Orders" onPress={() => router.push("/orders")} />
         <MenuItem icon="settings-outline" label="Settings" onPress={() => router.push("/settings")} />
+        <MenuItem icon="language-outline" label="Language" onPress={() => router.push("/language")} />
       </View>
 
       <View style={styles.sectionLabel}><Text style={styles.sectionLabelText}>Support</Text></View>

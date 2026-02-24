@@ -1,5 +1,5 @@
-import { useState, useMemo } from "react";
-import { StyleSheet, Text, View, SectionList, Pressable, TextInput, Platform } from "react-native";
+import { useState, useMemo, useRef } from "react";
+import { StyleSheet, Text, View, SectionList, Pressable, TextInput, Platform, ScrollView, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -19,6 +19,24 @@ function formatDate(dateStr: string) {
   return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
 
+function getWeekDates(centerDate: Date): Date[] {
+  const dates: Date[] = [];
+  const start = new Date(centerDate);
+  start.setDate(start.getDate() - 3);
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(start);
+    d.setDate(d.getDate() + i);
+    dates.push(d);
+  }
+  return dates;
+}
+
+const dayLabels = ["S", "M", "T", "W", "T", "F", "S"];
+
+function toDateKey(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 export default function GalleryScreen() {
   const insets = useSafeAreaInsets();
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
@@ -26,6 +44,19 @@ export default function GalleryScreen() {
   const [cameraFilter, setCameraFilter] = useState(0);
   const [search, setSearch] = useState("");
   const [collapsedDates, setCollapsedDates] = useState<Set<string>>(new Set());
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [weekCenter, setWeekCenter] = useState(new Date());
+
+  const weekDates = useMemo(() => getWeekDates(weekCenter), [weekCenter.toISOString()]);
+  const monthLabel = useMemo(() => {
+    return weekCenter.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+  }, [weekCenter.toISOString()]);
+
+  const recordingDates = useMemo(() => {
+    const dates = new Set<string>();
+    recordings.forEach((r) => dates.add(r.date));
+    return dates;
+  }, []);
 
   const sections = useMemo(() => {
     let data = [...recordings];
@@ -33,6 +64,9 @@ export default function GalleryScreen() {
     if (activeTab === 2) data = data.filter((r) => r.type === "downloaded");
     if (cameraFilter === 1) data = data.filter((r) => r.camera === "front");
     if (cameraFilter === 2) data = data.filter((r) => r.camera === "rear");
+    if (selectedDate) {
+      data = data.filter((r) => r.date === selectedDate);
+    }
     if (search.trim()) {
       const q = search.toLowerCase();
       data = data.filter((r) => r.date.includes(q) || r.time.toLowerCase().includes(q));
@@ -50,7 +84,7 @@ export default function GalleryScreen() {
         count: grouped[date].length,
         data: collapsedDates.has(date) ? [] : grouped[date],
       }));
-  }, [activeTab, cameraFilter, search, collapsedDates]);
+  }, [activeTab, cameraFilter, search, collapsedDates, selectedDate]);
 
   const toggleCollapse = (date: string) => {
     setCollapsedDates((prev) => {
@@ -61,19 +95,65 @@ export default function GalleryScreen() {
     });
   };
 
+  const shiftWeek = (dir: number) => {
+    const next = new Date(weekCenter);
+    next.setDate(next.getDate() + dir * 7);
+    setWeekCenter(next);
+  };
+
+  const handleDateSelect = (d: Date) => {
+    const key = toDateKey(d);
+    if (selectedDate === key) {
+      setSelectedDate(null);
+    } else {
+      setSelectedDate(key);
+    }
+  };
+
+  const handleDownload = (item: typeof recordings[0]) => {
+    Alert.alert("Download Started", `Downloading recording from ${item.time} (${item.duration})...`, [
+      { text: "OK" },
+    ]);
+  };
+
   return (
     <View style={[styles.container, { paddingTop: topPadding + 12 }]}>
       <View style={styles.headerPad}>
-        <Text style={styles.title}>Gallery</Text>
-        <View style={styles.searchWrap}>
-          <Ionicons name="search" size={18} color={Colors.textTertiary} />
-          <TextInput style={styles.searchInput} placeholder="Search recordings..." placeholderTextColor={Colors.textTertiary} value={search} onChangeText={setSearch} />
-          {search.length > 0 && (
-            <Pressable onPress={() => setSearch("")}>
-              <Ionicons name="close-circle" size={18} color={Colors.textTertiary} />
-            </Pressable>
-          )}
+        <Text style={styles.title}>Trips & Recordings</Text>
+
+        <View style={styles.dateStrip}>
+          <Pressable onPress={() => shiftWeek(-1)} style={styles.weekArrow}>
+            <Ionicons name="chevron-back" size={18} color={Colors.textSecondary} />
+          </Pressable>
+          <Text style={styles.monthLabel}>{monthLabel}</Text>
+          <View style={styles.weekRow}>
+            {weekDates.map((d, i) => {
+              const key = toDateKey(d);
+              const isSelected = selectedDate === key;
+              const isToday = toDateKey(new Date()) === key;
+              const hasRecordings = recordingDates.has(key);
+              return (
+                <Pressable key={key} style={[styles.dayCell, isSelected && styles.dayCellSelected]} onPress={() => handleDateSelect(d)}>
+                  <Text style={[styles.dayLabel, isSelected && styles.dayLabelSelected]}>{dayLabels[d.getDay()]}</Text>
+                  <View style={[styles.dayNumWrap, isSelected && styles.dayNumSelected, isToday && !isSelected && styles.dayNumToday]}>
+                    <Text style={[styles.dayNum, isSelected && styles.dayNumTextSelected, isToday && !isSelected && styles.dayNumToday]}>{d.getDate()}</Text>
+                  </View>
+                  {hasRecordings && <View style={[styles.dayDot, isSelected && styles.dayDotSelected]} />}
+                </Pressable>
+              );
+            })}
+          </View>
+          <Pressable onPress={() => shiftWeek(1)} style={styles.weekArrow}>
+            <Ionicons name="chevron-forward" size={18} color={Colors.textSecondary} />
+          </Pressable>
         </View>
+
+        {selectedDate && (
+          <Pressable style={styles.clearDate} onPress={() => setSelectedDate(null)}>
+            <Text style={styles.clearDateText}>Showing: {formatDate(selectedDate)}</Text>
+            <Ionicons name="close-circle" size={16} color={Colors.primary} />
+          </Pressable>
+        )}
 
         <View style={styles.tabs}>
           {tabs.map((tab, i) => (
@@ -127,6 +207,13 @@ export default function GalleryScreen() {
                   <View style={styles.metaItem}><Ionicons name="videocam-outline" size={12} color={Colors.textTertiary} /><Text style={styles.metaText}>{item.camera}</Text></View>
                 </View>
               </View>
+              <Pressable
+                style={({ pressed }) => [styles.downloadBtn, pressed && { opacity: 0.7 }]}
+                onPress={(e) => { e.stopPropagation(); handleDownload(item); }}
+                hitSlop={8}
+              >
+                <Ionicons name="download-outline" size={20} color={Colors.primary} />
+              </Pressable>
               <Ionicons name="play-circle" size={28} color={Colors.primary} />
             </Pressable>
           );
@@ -134,7 +221,12 @@ export default function GalleryScreen() {
         ListEmptyComponent={
           <View style={styles.empty}>
             <Ionicons name="videocam-off-outline" size={48} color={Colors.textTertiary} />
-            <Text style={styles.emptyText}>No recordings found</Text>
+            <Text style={styles.emptyText}>{selectedDate ? `No recordings for ${formatDate(selectedDate)}` : "No recordings found"}</Text>
+            {selectedDate && (
+              <Pressable onPress={() => setSelectedDate(null)} style={styles.emptyBtn}>
+                <Text style={styles.emptyBtnText}>View all recordings</Text>
+              </Pressable>
+            )}
           </View>
         }
       />
@@ -145,7 +237,24 @@ export default function GalleryScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   headerPad: { paddingHorizontal: 20 },
-  title: { fontSize: 28, fontFamily: "Inter_700Bold", color: Colors.text, marginBottom: 14 },
+  title: { fontSize: 22, fontFamily: "Inter_700Bold", color: Colors.text, marginBottom: 14 },
+  dateStrip: { backgroundColor: Colors.surface, borderRadius: 14, padding: 12, marginBottom: 12, shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 4, elevation: 1, flexDirection: "row", alignItems: "center" },
+  weekArrow: { padding: 4 },
+  monthLabel: { position: "absolute", top: 8, left: 0, right: 0, textAlign: "center", fontSize: 12, fontFamily: "Inter_600SemiBold", color: Colors.textSecondary },
+  weekRow: { flex: 1, flexDirection: "row", justifyContent: "space-around", marginTop: 10 },
+  dayCell: { alignItems: "center", gap: 3, paddingVertical: 4, paddingHorizontal: 4, borderRadius: 10 },
+  dayCellSelected: { backgroundColor: Colors.primary + "10" },
+  dayLabel: { fontSize: 10, fontFamily: "Inter_500Medium", color: Colors.textTertiary },
+  dayLabelSelected: { color: Colors.primary },
+  dayNumWrap: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  dayNumSelected: { backgroundColor: Colors.primary },
+  dayNumToday: { borderWidth: 1.5, borderColor: Colors.primary },
+  dayNum: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: Colors.text },
+  dayNumTextSelected: { color: "#fff" },
+  dayDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: Colors.primary, marginTop: 1 },
+  dayDotSelected: { backgroundColor: "#fff" },
+  clearDate: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 6, marginBottom: 8 },
+  clearDateText: { fontSize: 12, fontFamily: "Inter_500Medium", color: Colors.primary },
   searchWrap: { flexDirection: "row", alignItems: "center", backgroundColor: Colors.surface, borderRadius: 12, paddingHorizontal: 14, height: 44, gap: 8, marginBottom: 14, shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 4, elevation: 1 },
   searchInput: { flex: 1, fontSize: 14, fontFamily: "Inter_400Regular", color: Colors.text },
   tabs: { flexDirection: "row", backgroundColor: Colors.surfaceSecondary, borderRadius: 10, padding: 3, marginBottom: 12 },
@@ -162,7 +271,7 @@ const styles = StyleSheet.create({
   sectionHeader: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: Colors.borderLight },
   sectionTitle: { fontSize: 15, fontFamily: "Inter_700Bold", color: Colors.text, flex: 1 },
   sectionCount: { fontSize: 12, fontFamily: "Inter_400Regular", color: Colors.textSecondary },
-  recordingCard: { flexDirection: "row", alignItems: "center", backgroundColor: Colors.surface, borderRadius: 14, padding: 12, gap: 12, marginTop: 8, shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 4, elevation: 1 },
+  recordingCard: { flexDirection: "row", alignItems: "center", backgroundColor: Colors.surface, borderRadius: 14, padding: 12, gap: 10, marginTop: 8, shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 4, elevation: 1 },
   thumbnail: { width: 48, height: 48, borderRadius: 12, backgroundColor: Colors.surfaceSecondary, alignItems: "center", justifyContent: "center" },
   thumbnailEmergency: { backgroundColor: "#FEE2E2" },
   info: { flex: 1, gap: 4 },
@@ -173,6 +282,9 @@ const styles = StyleSheet.create({
   metaRow: { flexDirection: "row", gap: 12 },
   metaItem: { flexDirection: "row", alignItems: "center", gap: 3 },
   metaText: { fontSize: 11, fontFamily: "Inter_400Regular", color: Colors.textTertiary, textTransform: "capitalize" },
+  downloadBtn: { width: 36, height: 36, borderRadius: 10, backgroundColor: Colors.primary + "10", alignItems: "center", justifyContent: "center" },
   empty: { alignItems: "center", justifyContent: "center", paddingTop: 60, gap: 12 },
-  emptyText: { fontSize: 15, fontFamily: "Inter_500Medium", color: Colors.textTertiary },
+  emptyText: { fontSize: 15, fontFamily: "Inter_500Medium", color: Colors.textTertiary, textAlign: "center" },
+  emptyBtn: { marginTop: 8, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: Colors.primary, borderRadius: 8 },
+  emptyBtnText: { fontSize: 13, fontFamily: "Inter_500Medium", color: "#fff" },
 });
