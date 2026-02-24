@@ -3,7 +3,6 @@ import { StyleSheet, Text, View, TextInput, Pressable, Platform, ScrollView } fr
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import * as Crypto from "expo-crypto";
 import Colors from "@/constants/colors";
 
 export default function RaiseTicketScreen() {
@@ -18,7 +17,7 @@ export default function RaiseTicketScreen() {
   const categories = ["Device Issue", "App Bug", "Billing", "Feature Request", "Other"];
 
   const handleSubmit = () => {
-    const id = "TKT-" + Crypto.randomUUID().slice(0, 8).toUpperCase();
+    const id = "TKT-" + Math.random().toString(36).substring(2, 10).toUpperCase();
     setTicketId(id);
     setSubmitted(true);
   };
